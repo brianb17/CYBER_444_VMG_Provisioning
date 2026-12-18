@@ -2,7 +2,7 @@
 
 CYBER 444 final project (Option I5).
 
-I decided on this project to better learn how to automate making VMs and because I thought it was a good resume builder to be honest. I decided to use Ubuntu 24.04 LXC containers to keep everything pretty fast. Also, everything I did clones off a single template (`VMID 9001`, aka the golden one), then gets configured by Ansible, and sends logs to a SQLite database on the management box.
+I decided on this project to better learn how to automate making VMs and because Valley Medical was taking so long to automate setup its VMs when requests came in. I decided to use Ubuntu 24.04 LXC containers to keep everything pretty fast. Also, everything I did clones off a single template (`VMID 9001`, aka the golden one), then gets configured by Ansible, and sends logs to a SQLite database on the management box.
 
 ## File Locations:
 The write-ups are under `docs/`:
