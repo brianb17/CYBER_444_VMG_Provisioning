@@ -1,0 +1,6 @@
+---
+- name: Apply Valley Medical Group baseline
+  hosts: all
+  become: true
+  roles:
+    - baseline

@@ -1,0 +1,25 @@
+offerings:
+  web-sm:
+    name: "Small Web Server"
+    description: "Internal static portal or reverse proxy"
+    cores: 1
+    memory: 512
+    swap: 256
+    disk_gb: 8
+    approval_required: false
+  db-md:
+    name: "Database Server"
+    description: "Internal SQL/reporting database backend"
+    cores: 2
+    memory: 2048
+    swap: 512
+    disk_gb: 20
+    approval_required: true
+  dev-sm:
+    name: "Developer Workstation"
+    description: "Isolated build and test environment"
+    cores: 1
+    memory: 1024
+    swap: 256
+    disk_gb: 12
+    approval_required: false

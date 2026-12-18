@@ -1,0 +1,68 @@
+---
+- name: Update apt cache and install baseline packages
+  ansible.builtin.apt:
+    update_cache: true
+    name:
+      - sudo
+      - openssh-server
+      - rsyslog
+      - systemd-timesyncd
+      - prometheus-node-exporter
+    state: present
+
+- name: Create standard admin user
+  ansible.builtin.user:
+    name: vmgadmin
+    shell: /bin/bash
+    groups: sudo
+    append: true
+    create_home: true
+
+- name: Allow passwordless sudo for vmgadmin
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/90-vmgadmin
+    content: "vmgadmin ALL=(ALL) NOPASSWD:ALL\n"
+    mode: "0440"
+    validate: "/usr/sbin/visudo -cf %s"
+
+- name: Deploy vmg-mgmt-1 SSH public key to vmgadmin
+  ansible.posix.authorized_key:
+    user: vmgadmin
+    key: "{{ lookup('file', '/root/.ssh/id_ed25519.pub') }}"
+    state: present
+
+- name: Harden SSH (disable root login and password auth)
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: "{{ item.regexp }}"
+    line: "{{ item.line }}"
+    state: present
+  loop:
+    - { regexp: '^#?PermitRootLogin', line: 'PermitRootLogin no' }
+    - { regexp: '^#?PasswordAuthentication', line: 'PasswordAuthentication no' }
+  notify: restart ssh
+
+- name: Ensure systemd-timesyncd is enabled and running
+  ansible.builtin.service:
+    name: systemd-timesyncd
+    state: started
+    enabled: true
+
+- name: Configure rsyslog forwarding to vmg-log-1
+  ansible.builtin.copy:
+    dest: /etc/rsyslog.d/99-forward.conf
+    content: "*.* @@172.19.4.201:514\n"
+    mode: "0644"
+  notify: restart rsyslog
+
+- name: Ensure rsyslog is enabled and running
+  ansible.builtin.service:
+    name: rsyslog
+    state: started
+    enabled: true
+
+- name: Ensure prometheus-node-exporter is enabled and running
+  ansible.builtin.service:
+    name: prometheus-node-exporter
+    state: started
+    enabled: true
